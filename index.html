@@ -1,0 +1,70 @@
+<!doctype html>
+<title>KATCHA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#02030c;color:#fff;font-family:system-ui,sans-serif}
+main{position:relative;max-width:500px;margin:auto}
+main img{display:block;width:100%}
+.z{position:absolute;background:transparent;border:0;border-radius:14px;padding:0;cursor:pointer}
+.z:active{background:rgba(255,255,255,.18)}
+.z:focus-visible{outline:2px solid #fff}
+dialog{background:#0b1030;color:#fff;border:1px solid #2740c0;border-radius:18px;width:min(86vw,420px);max-height:80vh;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+#c{display:grid;gap:10px}
+h2{margin:0;font-size:20px}p{margin:0;line-height:1.5}
+.b,input,select{font:inherit;color:#fff;background:#00209F;border:1px solid #3450d0;border-radius:12px;padding:12px;min-width:0}
+.r{background:#D21034;border-color:#D21034}
+</style>
+<main id="m"><img src="katcha.png" alt="Accueil KATCHA"></main>
+<dialog id="d"><div id="c"></div><p><button class="b r" id="x" style="width:100%;margin-top:12px">Fermer</button></p></dialog>
+<script>
+const P={casque:{n:"Casque Sans Fil Bluetooth",p:49.99,c:"elec"},iphone:{n:"iPhone 16 Pro Max",p:1199.99,c:"elec"}};
+let S={cart:[],at:0,fav:[]};
+try{S=JSON.parse(localStorage.getItem("katcha"))||S}catch(e){}
+function save(){try{localStorage.setItem("katcha",JSON.stringify(S))}catch(e){}}
+function expire(){if(S.cart.length&&Date.now()-S.at>864000000){S.cart=[];save()}}
+const $=i=>document.getElementById(i);
+function el(t,x,k){const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;return e}
+function btn(x,f,r){const b=el("button",x,r?"b r":"b");b.onclick=f;return b}
+function show(t,...n){$("c").replaceChildren(el("h2",t),...n);if(!$("d").open)$("d").showModal()}
+const txt=x=>el("p",x);
+const item=k=>btn(P[k].n+" · $"+P[k].p+" USD",()=>product(k));
+function list(t,keys){show(t,...(keys.length?keys.map(item):[txt("Aucun article pour le moment.")]))}
+function product(k){const msg=txt("");show(P[k].n,txt("Prix d'exemple : $"+P[k].p+" USD"),
+btn("Ajouter au panier",()=>{expire();S.cart.push(k);S.at=Date.now();save();msg.textContent="Ajouté au panier."},true),
+btn(S.fav.includes(k)?"Retirer des favoris":"Ajouter aux favoris",()=>{S.fav=S.fav.includes(k)?S.fav.filter(a=>a!==k):[...S.fav,k];save();product(k)}),
+btn("Voir le panier",cart),msg)}
+function add(k){expire();S.cart.push(k);S.at=Date.now();save();cart()}
+function cart(){expire();let t=0;const n=S.cart.map((k,i)=>{t+=P[k].p;return btn("Retirer : "+P[k].n+" ($"+P[k].p+")",()=>{S.cart.splice(i,1);save();cart()})});
+show("Panier",...(n.length?n:[txt("Votre panier est vide.")]),txt("Total : $"+t.toFixed(2)+" USD"),txt("Le panier se vide 10 jours après le dernier ajout."),btn("Payer",()=>show("Paiement",txt("MonCash et Natcash ne sont pas encore activés. Aucun argent n'est prélevé."),btn("Retour au panier",cart)),true))}
+function search(){const i=el("input"),r=el("div");i.placeholder="Nom du produit";r.style.cssText="display:grid;gap:8px";
+const run=()=>{const f=Object.keys(P).filter(k=>P[k].n.toLowerCase().includes(i.value.toLowerCase()));r.replaceChildren(...(f.length?f.map(item):[txt("Aucun résultat.")]))};
+i.oninput=run;show("Rechercher",i,r);run();i.focus()}
+function cats(){show("Catégories",...[["Électronique","elec"],["Mode","mode"],["Maison","maison"],["Jeux","jeux"]].map(a=>btn(a[0],()=>cat(a[0],a[1]))))}
+function cat(t,c){list(t,Object.keys(P).filter(k=>P[k].c===c))}
+const flash=()=>list("Ventes Flash",["casque","iphone"]);
+const promo=()=>list("Promotions",["casque"]);
+const favs=()=>list("Favoris",S.fav);
+function seller(){const a=el("select"),b=el("select"),o=txt("");a.append(new Option("Je vends une catégorie"),new Option("Je vends un peu de tout"));
+b.append(new Option("J'ai mon propre livreur","oui"),new Option("Je n'ai pas de livreur","non"));
+show("Devenir vendeur",a,b,btn("Voir le résultat",()=>o.textContent=b.value==="oui"?"Frais : 2 000 HTG, paiement unique. Espace dédié : 3 000 HTG en plus. L'inscription n'est pas encore ouverte.":"Un livreur personnel est obligatoire.",true),o)}
+const account=()=>show("Compte",txt("La connexion arrive à la prochaine étape."),btn("Devenir vendeur",seller,true));
+const notif=()=>show("Notifications",txt("Aucune notification réelle pour le moment."));
+const delivery=()=>show("Livraison",txt("Livraison en Haïti par le livreur du vendeur. Les conditions de gratuité ne sont pas encore fixées."));
+const home=()=>{if($("d").open)$("d").close();scrollTo({top:0,behavior:"smooth"})};
+/* Zones : nom, x, y, largeur, hauteur (en pixels de la photo 887 x 1774), action */
+[["Accueil",40,10,390,110,home],["Notifications",565,35,85,80,notif],["Panier",668,35,85,80,cart],["Compte",765,35,110,80,account],
+["Recherche",45,135,798,80,search],["Accueil",28,242,183,72,home],["Catégories",240,248,180,60,cats],["Ventes Flash",440,248,200,60,flash],["Promotions",662,248,185,60,promo],
+["Acheter maintenant",68,617,330,70,flash],
+["Électronique",28,757,203,131,()=>cat("Électronique","elec")],["Mode",250,757,184,131,()=>cat("Mode","mode")],["Maison",455,757,187,131,()=>cat("Maison","maison")],["Jeux",662,757,197,131,()=>cat("Jeux","jeux")],
+["Voir tout",658,928,200,63,flash],
+["Casque",30,1012,403,424,()=>product("casque")],["iPhone",456,1012,403,424,()=>product("iphone")],
+["Ajouter le casque",342,1348,74,72,()=>add("casque")],["Ajouter l'iPhone",768,1348,74,72,()=>add("iphone")],
+["En savoir plus",622,1505,218,70,delivery],
+["Accueil",20,1636,160,118,home],["Catégories",195,1636,160,118,cats],["Ventes Flash",365,1636,165,118,flash],["Favoris",545,1636,150,118,favs],["Compte",705,1636,160,118,account]
+].forEach(([n,x,y,w,h,f])=>{const b=el("button","","z");b.setAttribute("aria-label",n);b.style.cssText=`left:${x/8.87}%;top:${y/17.74}%;width:${w/8.87}%;height:${h/17.74}%`;b.onclick=f;$("m").append(b)});
+$("x").onclick=()=>$("d").close();
+expire();
+</script>
