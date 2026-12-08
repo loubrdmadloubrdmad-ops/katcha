@@ -145,7 +145,7 @@ autres:[["autres_div","Divers"]]};
 const catName=k=>(C.find(c=>c[0]===k)||[])[1]||k;
 const PUB="https://ffgvsklcicskelcfexwc.supabase.co/storage/v1/object/public/product-photos/";
 const SB_URL="https://ffgvsklcicskelcfexwc.supabase.co",SB_KEY="sb_publishable_axJQivNXu__3lfGFmMcthA_II1KGQzJ";
-const PAY={moncash:"",natcash:""}; /* ECRIVEZ ICI vos numeros de paiement, entre guillemets. Exemple : moncash:"37123456" */
+const PAY={moncash:"39265977",natcash:""}; /* Numeros de paiement. Natcash : ecrire le numero entre les guillemets, exemple natcash:"32123456" */
 let sb=null,me={u:null,p:null},authTab="in",next="compte";
 let S={cart:[],at:0,fav:[]};
 try{const r=JSON.parse(localStorage.getItem("katcha2"));if(r)S={cart:(r.cart||[]).filter(i=>i&&typeof i.k==="string"),at:r.at||0,fav:(r.fav||[]).filter(k=>typeof k==="string")}}catch(e){}
@@ -287,7 +287,7 @@ function mcBadge(){return el("span","mc","MC")}
 function shrink(file,mx,q){mx=mx||1280;q=q||.8;return new Promise((ok,ko)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(bl=>bl?ok(bl):ko(new Error("image")),"image/jpeg",q)};im.onerror=()=>ko(new Error("image"));im.src=u})}
 function sellerForm(b){const mk=selF;
 const[w1,sells]=mk("sv1","Vous vendez",[["one","Une catégorie précise"],["all","Un peu de tout"]]),[w2,cat]=selF("sv2","Quelle catégorie ?",C.map(c=>[c[0],c[1]])),
-[w3,cour]=mk("sv3","Avez-vous votre propre livreur en Haïti ?",[["y","Oui"],["n","Non"]]),[w4,space]=mk("sv4","Espace dédié à votre entreprise (+3 000 HTG)",[["n","Non"],["y","Oui"]]),[w5,meth]=mk("sv5","Paiement par",[["moncash","MonCash"],["natcash","Natcash"]]),
+[w3,cour]=mk("sv3","Avez-vous votre propre livreur en Haïti ?",[["y","Oui"],["n","Non"]]),[w4,space]=mk("sv4","Espace dédié à votre entreprise (+3 000 HTG)",[["n","Non"],["y","Oui"]]),[w5,meth]=mk("sv5","Paiement par",[["moncash","MonCash"],["natcash","Natcash"]].filter(m=>PAY[m[0]])),
 fee=el("b"),pay=el("p","mut"),ref=fld("sv6","Numéro de transaction du paiement","text",{maxLength:60,autocomplete:"off"}),photo=fld("sv7","Photo de votre pièce d'identité","file",{accept:"image/*"}),msg=el("p","mut"),sub=bt("go full","Envoyer ma demande",()=>{});
 msg.setAttribute("role","alert");
 const upd=()=>{w2.hidden=sells.value==="all";const t=space.value==="y"?5000:2000,n=PAY[meth.value],nm=meth.value==="moncash"?"MonCash":"Natcash";
